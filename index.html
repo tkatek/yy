@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Standard — Suivi clients</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== HEADER ===== -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-jack" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>
+      </span>
+      <div class="brand-text">
+        <h1>LE STANDARD</h1>
+        <p>Registre d'appels &amp; pipeline clients</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" id="exportBtn" title="Exporter en Excel">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M5 20h14v-2H5v2zM12 2 6 8h4v6h4V8h4l-6-6z"/></svg>
+        Exporter Excel
+      </button>
+      <button class="btn btn-primary" id="addClientBtn">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+        Nouveau client
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== STATS ===== -->
+  <section class="stats" id="statsBar">
+    <div class="stat">
+      <span class="stat-num" id="statTotal">0</span>
+      <span class="stat-label">Clients au registre</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num" id="statDevis">0</span>
+      <span class="stat-label">Devis envoyés</span>
+    </div>
+    <div class="stat stat-teal">
+      <span class="stat-num" id="statVentes">0</span>
+      <span class="stat-label">Ventes conclues</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num" id="statTaux">0%</span>
+      <span class="stat-label">Taux de conversion</span>
+    </div>
+  </section>
+
+  <!-- ===== TOOLBAR ===== -->
+  <section class="toolbar">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" width="15" height="15"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+      <input type="text" id="searchInput" placeholder="Chercher un nom ou un numéro…">
+    </div>
+    <div class="chip-row" id="categoryFilters">
+      <button class="chip active" data-filter="tous">Tous</button>
+      <button class="chip chip-potentiel" data-filter="potentiel">Potentiel</button>
+      <button class="chip chip-pas-clair" data-filter="pas-clair">Pas clair</button>
+      <button class="chip chip-hors" data-filter="hors-contexte">Hors contexte</button>
+    </div>
+  </section>
+
+  <!-- ===== TABLE ===== -->
+  <section class="table-wrap">
+    <table class="ledger" id="clientTable">
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Téléphone</th>
+          <th>Intérêt</th>
+          <th>Catégorie</th>
+          <th>Paiement</th>
+          <th>Pipeline</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+
+    <div class="empty-state" id="emptyState">
+      <svg viewBox="0 0 24 24" width="34" height="34"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.36 11.36 0 0 0 3.57.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.36 11.36 0 0 0 .57 3.57 1 1 0 0 1-.25 1.02z"/></svg>
+      <p>Le registre est vide.</p>
+      <span>Ajoutez votre premier client pour démarrer le suivi.</span>
+    </div>
+  </section>
+
+</div>
+
+<!-- ===== OVERLAY ===== -->
+<div class="overlay" id="overlay"></div>
+
+<!-- ===== DRAWER: FICHE CLIENT ===== -->
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div>
+      <span class="drawer-eyebrow" id="drawerEyebrow">Fiche client</span>
+      <h2 id="drawerTitle">Nouveau client</h2>
+    </div>
+    <button class="icon-btn" id="closeDrawer" aria-label="Fermer">
+      <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="m18.3 5.71-1.42-1.42L12 9.17 7.12 4.29 5.7 5.71 10.59 10.6l-4.9 4.89 1.42 1.42L12 12.02l4.88 4.89 1.42-1.42-4.9-4.89z"/></svg>
+    </button>
+  </div>
+
+  <form id="clientForm" class="drawer-body">
+
+    <div class="field-row">
+      <div class="field">
+        <label>Nom du client</label>
+        <input type="text" id="fieldName" placeholder="Ex. Youssef Amrani" required>
+      </div>
+      <div class="field">
+        <label>Téléphone</label>
+        <input type="tel" id="fieldPhone" placeholder="06 00 00 00 00" required>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Ce qu'il recherche</label>
+      <div class="option-grid" id="interestGroup">
+        <label class="option-pill"><input type="checkbox" value="site-web"><span>Site web</span></label>
+        <label class="option-pill"><input type="checkbox" value="saas"><span>SaaS</span></label>
+        <label class="option-pill"><input type="checkbox" value="ads"><span>Publicité / Ads</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Catégorie du client</label>
+      <div class="option-grid three" id="categoryGroup">
+        <label class="option-pill option-potentiel"><input type="radio" name="category" value="potentiel"><span>Potentiel</span></label>
+        <label class="option-pill option-pas-clair"><input type="radio" name="category" value="pas-clair"><span>Pas d'idée claire</span></label>
+        <label class="option-pill option-hors"><input type="radio" name="category" value="hors-contexte"><span>Hors contexte</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Statut du paiement</label>
+      <div class="option-grid two">
+        <label class="option-pill option-paye"><input type="radio" name="payment" value="paye"><span>Payé</span></label>
+        <label class="option-pill option-non-confirme"><input type="radio" name="payment" value="non-confirme" checked><span>Non confirmé</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>À dire pendant l'appel</label>
+      <div class="checklist" id="checklistGroup">
+        <label class="check-row"><input type="checkbox" value="prix"><span>Prix des packs / forfaits</span></label>
+        <label class="check-row"><input type="checkbox" value="delais"><span>Délais de livraison</span></label>
+        <label class="check-row"><input type="checkbox" value="realisations"><span>Exemples de réalisations</span></label>
+        <label class="check-row"><input type="checkbox" value="paiement"><span>Modalités de paiement</span></label>
+        <label class="check-row"><input type="checkbox" value="apres-vente"><span>Support après-vente</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Étapes du pipeline</label>
+      <div class="pipeline-toggles" id="pipelineGroup">
+        <label class="toggle-row">
+          <span class="toggle-label"><i class="dot dot-appele"></i>Appel effectué</span>
+          <input type="checkbox" data-step="appele" class="switch">
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-label"><i class="dot dot-devis"></i>Devis envoyé</span>
+          <input type="checkbox" data-step="devis" class="switch">
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-label"><i class="dot dot-rdv"></i>Rendez-vous fixé</span>
+          <input type="checkbox" data-step="rdv" class="switch">
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-label"><i class="dot dot-vente"></i>Vente conclue</span>
+          <input type="checkbox" data-step="vente" class="switch">
+        </label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Notes</label>
+      <textarea id="fieldNotes" rows="3" placeholder="Détails, objections, disponibilités…"></textarea>
+    </div>
+
+  </form>
+
+  <div class="drawer-foot">
+    <button class="btn btn-danger" id="deleteClientBtn" type="button">Supprimer</button>
+    <div class="foot-right">
+      <button class="btn btn-ghost" id="cancelBtn" type="button">Annuler</button>
+      <button class="btn btn-primary" id="saveClientBtn" type="submit" form="clientForm">Enregistrer</button>
+    </div>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
